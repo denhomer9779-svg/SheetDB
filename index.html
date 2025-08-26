@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>給阿肥的留言</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #fdf6e3 0%, #faf0e6 100%);
+            color: #6a5a4d;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .memorial-board {
+            width: 100%;
+            max-width: 450px;
+            background-color: #fffaf0;
+            border-radius: 12px;
+            box-shadow: 0 6px 25px rgba(200, 150, 100, 0.2);
+            padding: 20px;
+            position: relative;
+            border: 1px solid #f0e6d6;
+        }
+        
+        .title {
+            text-align: center;
+            color: #c89a6d;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0e6d6;
+        }
+        
+        .title h1 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1.8em;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .title p {
+            margin-top: 8px;
+            font-size: 0.95em;
+            color: #a88c6d;
+        }
+        
+        .input-area {
+            margin-bottom: 25px;
+            padding: 18px;
+            background-color: #fef9f0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(200, 150, 100, 0.1);
+            border: 1px solid #f5e9d9;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #e8d9c5;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95em;
+            background-color: #fffdf7;
+            transition: all 0.3s;
+            color: #6a5a4d;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #c89a6d;
+            box-shadow: 0 0 0 2px rgba(200, 154, 109, 0.2);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .submit-container {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        button#submit {
+            background: linear-gradient(to bottom, #d6a679 0%, #c89a6d 100%);
+            color: white;
+            border: none;
+            padding: 13px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1em;
+            font-weight: 500;
+            transition: all 0.3s;
+            margin: 0 auto;
+            box-shadow: 0 5px 15px rgba(200, 150, 100, 0.4),
+                        0 3px 8px rgba(0, 0, 0, 0.15),
+                        inset 0 1px 2px rgba(255, 255, 255, 0.5),
+                        0 0 0 1px rgba(200, 150, 100, 0.2);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button#submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(200, 150, 100, 0.5),
+                        0 4px 10px rgba(0, 0, 0, 0.2),
+                        inset 0 1px 2px rgba(255, 255, 255, 0.5),
+                        0 0 0 1px rgba(200, 150, 100, 0.3);
+        }
+        
+        button#submit:active {
+            transform: translateY(1px);
+            box-shadow: 0 3px 8px rgba(200, 150, 100, 0.3),
+                        inset 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+        
+        button#submit:disabled {
+            background: linear-gradient(to bottom, #cccccc 0%, #bbbbbb 100%);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .messages-container {
+            position: relative;
+            min-height: 150px;
+            margin-bottom: 15px;
+        }
+        
+        .message-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .nav-arrow {
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: #c89a6d;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.3s;
+            flex-shrink: 0;
+        }
+        
+        .nav-arrow:hover:not(:disabled) {
+            color: #a87c52;
+        }
+        
+        .nav-arrow:disabled {
+            color: #e0d5c5;
+            cursor: not-allowed;
+        }
+        
+        .message {
+            background-color: #fef9f0;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(200, 150, 100, 0.1);
+            text-align: center;
+            min-height: 130px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex-grow: 1;
+            margin: 0 8px;
+            border: 1px solid #f5e9d9;
+        }
+        
+        .message-content {
+            font-size: 1em;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            color: #6a5a4d;
+            quotes: "「" "」";
+        }
+        
+        .message-content::before {
+            content: open-quote;
+            font-size: 1.2em;
+            color: #c89a6d;
+        }
+        
+        .message-content::after {
+            content: close-quote;
+            font-size: 1.2em;
+            color: #c89a6d;
+        }
+        
+        .message-author {
+            font-size: 0.85em;
+            color: #a88c6d;
+            text-align: right;
+            margin-top: 5px;
+            margin-right: 10px;
+            font-style: italic;
+        }
+        
+        .message-author::before {
+            content: "— ";
+            margin-right: 4px;
+        }
+        
+        .message-author::after {
+            content: " —";
+            margin-left: 4px;
+        }
+        
+        .pagination {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 0.75em;
+            color: #a88c6d;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 30px 15px;
+            color: #c89a6d;
+        }
+        
+        .emoji {
+            font-size: 1.1em;
+            margin: 0 2px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            padding: 12px 18px;
+            background: linear-gradient(to bottom, #d6a679 0%, #c89a6d 100%);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s ease-out;
+            z-index: 1000;
+            max-width: 280px;
+            font-size: 0.9em;
+        }
+        
+        .notification.error {
+            background: linear-gradient(to bottom, #e6b0aa 0%, #d6a09a 100%);
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        @media (max-width: 600px) {
+            .memorial-board {
+                padding: 18px;
+                max-width: 90%;
+            }
+            
+            .input-area {
+                padding: 15px;
+            }
+            
+            .message {
+                padding: 18px;
+                min-height: 120px;
+            }
+            
+            .message-content {
+                font-size: 0.95em;
+            }
+            
+            .nav-arrow {
+                font-size: 20px;
+            }
+            
+            button#submit {
+                padding: 12px 26px;
+                font-size: 0.95em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="memorial-board">
+        <div class="title">
+            <h1>給阿肥的留言</h1>
+            <p>寫下您的感言與祝福</p>
+        </div>
+        
+        <div class="input-area">
+            <input type="text" id="name" placeholder="您的姓名" required>
+            <textarea id="message" placeholder="您的留言..." required></textarea>
+            <div class="submit-container">
+                <button id="submit">提交留言</button>
+            </div>
+        </div>
+        
+        <div class="messages-container">
+            <div class="loading" id="loading">加載留言中...</div>
+            <div class="message-wrapper" id="message-wrapper" style="display: none;">
+                <button class="nav-arrow" id="prev">❮</button>
+                <div class="message" id="message-display">
+                    <div class="message-content" id="message-content"></div>
+                    <div class="message-author" id="message-author"></div>
+                </div>
+                <button class="nav-arrow" id="next">❯</button>
+            </div>
+        </div>
+        
+        <div class="pagination" id="pagination">
+            頁數: <span id="current-page">1</span> / <span id="total-pages">1</span>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">留言已成功提交</div>
+
+    <script>
+        // 配置 - 替换为您的SheetDB API地址
+        const SHEETDB_API = 'https://sheetdb.io/api/v1/4xlys0o9lb5zl';
+        
+        let messages = [];
+        let currentPage = 1;
+        const messagesPerPage = 1;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const submitButton = document.getElementById('submit');
+            const prevButton = document.getElementById('prev');
+            const nextButton = document.getElementById('next');
+            
+            // 初始化按钮状态
+            prevButton.disabled = true;
+            nextButton.disabled = true;
+            
+            // 加载留言
+            loadMessages();
+            
+            // 提交留言
+            submitButton.addEventListener('click', submitMessage);
+            
+            // 翻页控制
+            prevButton.addEventListener('click', () => changePage(-1));
+            nextButton.addEventListener('click', () => changePage(1));
+        });
+        
+        // 显示通知
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.remove('error');
+            
+            if (isError) {
+                notification.classList.add('error');
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+        
+        // 加载留言数据
+        async function loadMessages() {
+            try {
+                const response = await fetch(SHEETDB_API);
+                
+                if (!response.ok) {
+                    throw new Error(`網絡響應不正常: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                messages = data || [];
+                
+                if (messages.length > 0) {
+                    document.getElementById('message-wrapper').style.display = 'flex';
+                    document.getElementById('loading').style.display = 'none';
+                    displayCurrentMessage();
+                } else {
+                    document.getElementById('loading').textContent = '暫無留言，成為第一個留言者吧';
+                }
+            } catch (error) {
+                console.error('加載留言失敗:', error);
+                document.getElementById('loading').textContent = '加載留言失敗，請刷新重試';
+            }
+        }
+        
+        // 提交新留言
+        async function submitMessage() {
+            const nameInput = document.getElementById('name');
+            const messageInput = document.getElementById('message');
+            const submitButton = document.getElementById('submit');
+            
+            const name = nameInput.value.trim();
+            const message = messageInput.value.trim();
+            
+            if (!name || !message) {
+                showNotification('請填寫姓名和留言內容', true);
+                return;
+            }
+            
+            // 禁用提交按钮防止重复提交
+            submitButton.disabled = true;
+            submitButton.textContent = '提交中...';
+            
+            try {
+                const requestData = {
+                    data: [
+                        {
+                            "name": name,
+                            "message": message,
+                            "timestamp": new Date().toISOString().split('T')[0]
+                        }
+                    ]
+                };
+                
+                const response = await fetch(SHEETDB_API, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`提交失敗: ${response.status}`);
+                }
+                
+                // 清空输入框
+                nameInput.value = '';
+                messageInput.value = '';
+                
+                showNotification('留言已成功提交 ✨');
+                
+                // 重新加载留言
+                await loadMessages();
+                
+                // 跳转到最后一页
+                currentPage = Math.ceil(messages.length / messagesPerPage);
+                displayCurrentMessage();
+                
+            } catch (error) {
+                console.error('提交留言失敗:', error);
+                showNotification('提交失敗，請稍後重試', true);
+            } finally {
+                // 重新启用提交按钮
+                submitButton.disabled = false;
+                submitButton.textContent = '提交留言';
+            }
+        }
+        
+        // 显示当前页的留言
+        function displayCurrentMessage() {
+            const loadingElement = document.getElementById('loading');
+            const messageWrapper = document.getElementById('message-wrapper');
+            
+            if (messages.length === 0) {
+                messageWrapper.style.display = 'none';
+                loadingElement.style.display = 'block';
+                loadingElement.textContent = '暫無留言，成為第一個留言者吧';
+                return;
+            }
+            
+            loadingElement.style.display = 'none';
+            messageWrapper.style.display = 'flex';
+            
+            const startIndex = (currentPage - 1) * messagesPerPage;
+            const currentMessage = messages[startIndex];
+            
+            document.getElementById('message-content').textContent = currentMessage.message;
+            document.getElementById('message-author').textContent = currentMessage.name;
+            
+            // 更新分页信息
+            const totalPages = Math.ceil(messages.length / messagesPerPage);
+            document.getElementById('current-page').textContent = currentPage;
+            document.getElementById('total-pages').textContent = totalPages;
+            
+            // 更新按钮状态
+            document.getElementById('prev').disabled = currentPage === 1;
+            document.getElementById('next').disabled = currentPage === totalPages;
+        }
+        
+        // 切换页面
+        function changePage(direction) {
+            const totalPages = Math.ceil(messages.length / messagesPerPage);
+            
+            currentPage += direction;
+            
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            
+            displayCurrentMessage();
+        }
+    </script>
+</body>
+</html>
